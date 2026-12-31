@@ -49,8 +49,8 @@
 
 <section id="v-2026" class="view" hidden>
   <div class="band blue">
-    <h1>2026년, 어떤 날씨였나요?</h1>
-    <p>달마다 마음의 날씨를 고르고 기억나는 일을 한 줄로 남겨 보세요. 쓰는 대로 저장돼요.</p>
+    <h1>2026년, 무슨 일이 있었나요?</h1>
+    <p>달마다 있었던 일과 지금 드는 소감을 적어 보세요. 기억나는 달부터 써도 되고, 쓰는 대로 저장돼요.</p>
     <div id="months" class="months" role="group" aria-label="열두 달"></div>
     <div class="month-edit">
       <div class="month-head">
@@ -58,9 +58,10 @@
         <h2 id="m-title"></h2>
         <button id="m-next" class="btn small" aria-label="다음 달">다음</button>
       </div>
-      <div id="weather" class="weather" role="group" aria-label="이달의 날씨"></div>
-      <label for="m-text">이달에 있었던 일</label>
-      <input id="m-text" maxlength="60" autocomplete="off">
+      <div class="month-fields">
+        <div><label for="m-t">있었던 일</label><textarea id="m-t" maxlength="300" rows="5" placeholder="예: 친구들과 처음으로 바다에 갔다"></textarea></div>
+        <div><label for="m-r">돌아본 소감</label><textarea id="m-r" maxlength="300" rows="5" placeholder="예: 별것 아닌 하루였는데 제일 자주 생각난다"></textarea></div>
+      </div>
     </div>
   </div>
   <div class="band">

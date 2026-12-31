@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 const CATS = ['공부', '건강', '관계', '취미', '돈', '마음', '기타'];
-const ITEMS = { months: '열두 달 날씨와 한 줄', word: '2026년의 한 단어', ...QUESTIONS, next_word: '2027년의 한 단어', goals: '2027년 목표' };
+const ITEMS = { months: '달마다 있었던 일과 소감', word: '2026년의 한 단어', ...QUESTIONS, next_word: '2027년의 한 단어', goals: '2027년 목표' };
 const blank = () => ({ nickname: '', word: '', months: {}, answers: {}, next_word: '', letter: '', shared: false, share_items: ['months', 'word'], share_id: '', goals: [] });
 
 const el = (tag, props = {}, ...kids) => {
@@ -9,9 +9,6 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids.filter(k => k != null));
   return n;
 };
-// 고정된 아이콘 마크업에만 쓴다. 사용자가 쓴 글은 항상 텍스트로 넣는다.
-const icon = w => { const s = el('span', { className: 'ico' }); s.innerHTML = weatherSvg(w); return s; };
-
 let state = blank(), saver, month = 1, editing = null, cat = '기타', ready = false;
 
 // ---------- 알림 ----------
@@ -56,43 +53,32 @@ function applyPatch(p) {
 function change(p) { applyPatch(p); saver.add(p); }
 
 // ---------- 2026 ----------
+const MONTH_FIELDS = ['t', 'r'];
 function renderMonths() {
   $('months').replaceChildren(...Array.from({ length: 12 }, (_, i) => {
-    const n = i + 1, m = state.months[n], ok = hasWeather(m);
-    const b = el('button', { type: 'button', onclick: () => pickMonth(n) },
-      el('b', { textContent: `${n}월` }), ok ? icon(m.w) : null, el('small', { textContent: m?.t || '' }));
+    const n = i + 1, m = state.months[n], on = hasMonth(m);
+    const b = el('button', { type: 'button', className: on ? 'on' : '', onclick: () => pickMonth(n) },
+      el('b', { textContent: `${n}월` }), el('small', { textContent: on ? m.t || m.r : '' }));
     b.setAttribute('aria-pressed', n === month);
-    b.setAttribute('aria-label', `${n}월${ok ? ', ' + WEATHER[m.w].name : ''}${m?.t ? ', ' + m.t : ''}`);
-    if (ok) b.style.background = WEATHER[m.w].color, b.classList.add('on');
+    b.setAttribute('aria-label', `${n}월, ${on ? '적었어요' : '아직 비어 있어요'}`);
     return b;
   }));
 }
 function pickMonth(n) {
   month = n;
   $('m-title').textContent = `${n}월`;
-  $('m-text').value = state.months[n]?.t || '';
+  for (const f of MONTH_FIELDS) $(`m-${f}`).value = state.months[n]?.[f] || '';
   $('m-prev').disabled = n === 1;
   $('m-next').disabled = n === 12;
-  renderMonths(); renderWeather();
+  renderMonths();
   if (document.activeElement === document.body) $('months').children[n - 1].focus({ preventScroll: true });
 }
-function renderWeather() {
-  const cur = state.months[month]?.w;
-  $('weather').replaceChildren(...Object.entries(WEATHER).map(([k, w]) => {
-    const b = el('button', { type: 'button', onclick: () => {
-      setMonth({ w: cur === k ? '' : k }); renderWeather();
-      [...$('weather').children][Object.keys(WEATHER).indexOf(k)].focus();
-    } }, icon(k), w.name);
-    b.style.setProperty('--w', w.color);
-    b.setAttribute('aria-pressed', cur === k);
-    return b;
-  }));
+for (const f of MONTH_FIELDS) {
+  $(`m-${f}`).oninput = e => {
+    change({ months: { [month]: { t: '', r: '', ...state.months[month], [f]: e.target.value } } });
+    renderMonths();
+  };
 }
-function setMonth(p) {
-  change({ months: { [month]: { w: '', t: '', ...state.months[month], ...p } } });
-  renderMonths();
-}
-$('m-text').oninput = e => setMonth({ t: e.target.value });
 $('m-prev').onclick = () => pickMonth(month - 1);
 $('m-next').onclick = () => pickMonth(month + 1);
 
@@ -163,7 +149,7 @@ $('goal-form').onsubmit = e => {
 
 // ---------- 공유 ----------
 const shareUrl = () => `${location.origin}${location.pathname}?s=${state.share_id}`;
-const filled = k => k === 'months' ? Object.values(state.months).some(m => m.w || m.t)
+const filled = k => k === 'months' ? Object.values(state.months).some(hasMonth)
   : k === 'goals' ? state.goals.length > 0
   : k in QUESTIONS ? !!(state.answers[k] || '').trim() : !!state[k].trim();
 function renderCard() { if (!$('v-share').hidden) drawCard($('card'), state); }
@@ -237,16 +223,14 @@ async function readShared(id) {
   const who = d.nickname.trim();
   const title = who ? `${who}의 2026년` : '누군가의 2026년';
   document.title = `${title} | 돌아볼래`;
-  const written = Object.entries(d.months).filter(([, m]) => hasWeather(m) || m.t).sort((a, b) => a[0] - b[0]);
   const top = el('div', { className: 'band blue' }, el('h1', { textContent: title }));
   if (d.word.trim()) top.append(el('p', { className: 'read-word', textContent: d.word }));
-  if (written.length) top.append(el('ul', { className: 'read-months' }, ...written.map(([n, m]) => {
-    const li = el('li', {}, el('b', { textContent: `${n}월` }), hasWeather(m) ? icon(m.w) : null,
-      el('span', { textContent: m.t || WEATHER[m.w].name }));
-    li.style.background = hasWeather(m) ? WEATHER[m.w].color : '#fff';
-    return li;
-  })));
   v.replaceChildren(top);
+  const written = Object.entries(d.months).filter(([, m]) => hasMonth(m)).sort((a, b) => a[0] - b[0]);
+  if (written.length) top.append(el('ol', { className: 'read-months' }, ...written.map(([n, m]) => el('li', {},
+    el('b', { textContent: `${n}월` }),
+    el('div', {}, (m.t || '').trim() ? el('p', { textContent: m.t }) : null,
+      (m.r || '').trim() ? el('p', { className: 'feel', textContent: m.r }) : null)))));
   const answers = Object.keys(QUESTIONS).filter(k => (d.answers[k] || '').trim());
   if (answers.length) v.append(el('div', { className: 'band' }, el('dl', { className: 'read-answers' },
     ...answers.map(k => el('div', {}, el('dt', { textContent: QUESTIONS[k] }), el('dd', { textContent: d.answers[k] }))))));
