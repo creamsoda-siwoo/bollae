@@ -64,19 +64,15 @@ fieldset{border:0;margin:22px 0 0;padding:0}
 
 /* 2026 */
 .months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-top:32px}
-.months button{aspect-ratio:3/4.4;border:0;border-radius:4px;background:#fff;color:var(--ink);padding:8px;text-align:left;display:flex;flex-direction:column;cursor:pointer;font:inherit;overflow:hidden}
+.months button{aspect-ratio:3/4.4;border:0;border-radius:4px;background:#ffffff29;color:#fff;padding:8px;text-align:left;display:flex;flex-direction:column;cursor:pointer;font:inherit;overflow:hidden}
 .months b{font:400 19px/1.2 var(--head)}
-.months small{margin-top:auto;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all}
-.months [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
-.ico{display:block}.ico svg{display:block;width:40px;height:40px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.months .ico{margin:6px auto}
+.months small{margin-top:auto;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;word-break:break-all}
+.months [aria-pressed=true]{outline:4px solid #ffd23f;outline-offset:2px}
+.months .on{background:#fff;color:var(--ink);border-top:8px solid var(--red)}
 .month-edit{background:#fff;color:var(--ink);padding:clamp(16px,3vw,28px);margin-top:18px;border-radius:4px}
 .month-head{display:flex;align-items:center;justify-content:space-between}
 .month-head h2{font:400 36px/1 var(--head);margin:0}
-.weather{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
-.weather button{min-height:86px;border:2px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink);font:500 15px/1.3 "IBM Plex Sans KR",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;cursor:pointer}
-.weather button:hover{border-color:var(--ink)}
-.weather [aria-pressed=true]{background:var(--w);border-color:var(--ink);font-weight:700}
+.month-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
 .questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 32px;margin-top:8px}
 .questions div:last-child{grid-column:1/-1}
 .questions label{font-size:19px}
@@ -115,10 +111,11 @@ canvas{display:block;width:100%;height:auto;box-shadow:12px 12px 0 var(--pale)}
 .card-side .btn{width:100%;margin-top:28px}
 
 .read-word{font:400 clamp(56px,12vw,140px)/1.1 var(--head);max-width:none}
-.read-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px;margin-top:32px}
-.read-months li{color:var(--ink);padding:14px;border-radius:4px;min-height:140px;display:flex;flex-direction:column;gap:6px}
-.read-months b,.read-answers dt{font:400 22px/1.2 var(--head)}
-.read-months span:last-child{margin-top:auto;line-height:1.4}
+.read-months{margin-top:32px}
+.read-months li{display:grid;grid-template-columns:5em minmax(0,1fr);padding:18px 0;border-top:1px solid #ffffff80}
+.read-months b,.read-answers dt{font:400 22px/1.3 var(--head)}
+.read-months p{margin:0;white-space:pre-wrap}
+.read-months .feel{margin-top:8px;color:#ffe48a}
 .read-answers{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px 48px}
 .read-answers dd{margin:8px 0 0;white-space:pre-wrap}
 .read-goals{margin-top:24px}
@@ -128,7 +125,7 @@ canvas{display:block;width:100%;height:auto;box-shadow:12px 12px 0 var(--pale)}
 @media(max-width:900px){.months{grid-template-columns:repeat(6,minmax(0,1fr))}.goals-grid,.share-grid{grid-template-columns:minmax(0,1fr)}.months button{aspect-ratio:3/4}}
 @media(max-width:680px){
 .hero{grid-template-columns:minmax(0,1fr);align-content:start}.cal{width:min(78%,300px)}.leaf b{font-size:min(50vw,200px)}
-.months{grid-template-columns:repeat(4,minmax(0,1fr))}.months button{aspect-ratio:1/1.15}.months small{display:none}
+.months{grid-template-columns:repeat(4,minmax(0,1fr))}.months button{aspect-ratio:auto;min-height:60px}.months small{display:none}
 .hero .row .btn{flex:1;padding-inline:8px}nav a{font-size:16px}
 #goals li{flex-wrap:wrap}#goals .row{width:100%;padding-left:38px}.g-body{flex:1 1 70%}
 }
