@@ -1,554 +1,153 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>볼래 (Bollae) | 너 내 프로필 볼래? 중·고등학생 짝꿍 앱</title>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>돌아볼래 | 2026 돌아보기와 2027 목표</title>
+<meta name="description" content="2026년 열두 달을 돌아보고, 2027년 목표를 적어 보세요. 보여주고 싶은 것만 골라 링크나 이미지로 공유할 수 있어요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="돌아볼래 | 2026 돌아보기와 2027 목표">
+<meta property="og:description" content="2026년 열두 달을 돌아보고, 2027년 목표를 적어 보세요.">
+<meta property="og:image" content="https://bollae.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b45d8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231b45d8'/%3E%3Crect x='6' y='5' width='20' height='22' fill='%23fff'/%3E%3Crect x='6' y='5' width='20' height='6' fill='%23e5281f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-view="home">
+<header class="top">
+  <a class="logo" href="#home">돌아볼래</a>
+  <nav aria-label="주요 메뉴">
+    <a href="#2026">2026 돌아보기</a>
+    <a href="#2027">2027 목표</a>
+    <a href="#share">공유</a>
+  </nav>
+</header>
+<p id="status" role="status" hidden></p>
 
-    <!-- Main Mobile Frame Container -->
-    <div id="app-container">
-
-        <!-- Top Header Navigation Bar -->
-        <header class="app-header">
-            <div class="brand-logo">
-                <i data-lucide="sparkles"></i>
-                볼래 (Bollae)
-                <span class="brand-badge">너 내 프로필 볼래?</span>
-            </div>
-            <div class="header-actions">
-                <button class="btn-icon" id="btn-device-connect" title="스마트폰/다른기기 연결">
-                    <i data-lucide="smartphone" style="color: var(--accent-cyan);"></i>
-                </button>
-                <button class="btn-icon" id="btn-verify-badge" title="학생 인증">
-                    <i data-lucide="shield-check" style="color: var(--accent-green);"></i>
-                </button>
-                <button class="btn-icon" id="btn-header-logout" title="로그아웃" style="display: none;">
-                    <i data-lucide="log-out" style="color: var(--primary-pink);"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- ===================================================================
-             OVERLAY: AUTH SCREEN (로그인 & 회원가입 스위처)
-             =================================================================== -->
-        <div id="signup-screen" class="overlay-fullscreen active">
-            <div class="signup-content">
-                <div style="text-align: center; margin-bottom: 16px;">
-                    <div class="brand-logo" style="justify-content: center; font-size: 1.9rem; margin-bottom: 4px;">
-                        <i data-lucide="sparkles" style="width: 32px; height: 32px;"></i> 볼래 (Bollae)
-                    </div>
-                    <p style="font-size: 0.85rem; color: var(--text-secondary);">
-                        중·고등학생 전용 짝꿍 & 스터디 메이트
-                    </p>
-                </div>
-
-                <!-- Auth Mode Switcher -->
-                <div class="auth-tabs">
-                    <button class="auth-tab active" id="tab-btn-signup">📝 회원가입</button>
-                    <button class="auth-tab" id="tab-btn-login">🔑 로그인</button>
-                </div>
-
-                <!-- Mode 1: Signup Form -->
-                <form id="signup-form" class="form-group" style="padding: 0;">
-                    <div class="photo-upload-box">
-                        <div class="avatar-preview-wrapper">
-                            <img id="signup-avatar-preview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" alt="프로필 미리보기">
-                        </div>
-                        <label for="signup-avatar-file" class="btn-upload-label">
-                            <i data-lucide="camera" style="width: 16px; height: 16px;"></i> 프로필 이미지 파일 선택
-                        </label>
-                        <input type="file" id="signup-avatar-file" accept="image/*" style="display: none;">
-                        <span class="upload-hint">내 사진/이미지 파일을 자유롭게 올려주세요</span>
-                    </div>
-
-                    <!-- ID & Password Fields -->
-                    <div>
-                        <label class="field-label">아이디 (다른 기기 로그인용) *</label>
-                        <input type="text" id="signup-username" class="form-control" placeholder="예: minji1004" required>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <div>
-                            <label class="field-label">비밀번호 *</label>
-                            <input type="password" id="signup-password" class="form-control" placeholder="비밀번호 입력" required>
-                        </div>
-                        <div>
-                            <label class="field-label">비밀번호 확인 *</label>
-                            <input type="password" id="signup-password-confirm" class="form-control" placeholder="재입력" required>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="field-label">이름 / 닉네임 *</label>
-                        <input type="text" id="signup-name" class="form-control" placeholder="예: 김민지" required>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <div>
-                            <label class="field-label">성별 *</label>
-                            <select id="signup-gender" class="form-control" required>
-                                <option value="female">여학생 👧</option>
-                                <option value="male">남학생 👦</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="field-label">나이 *</label>
-                            <select id="signup-age" class="form-control" required>
-                                <option value="14">14세 (중1)</option>
-                                <option value="15">15세 (중2)</option>
-                                <option value="16">16세 (중3)</option>
-                                <option value="17" selected>17세 (고1)</option>
-                                <option value="18">18세 (고2)</option>
-                                <option value="19">19세 (고3)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="field-label">학교 구분 & 학교명 *</label>
-                        <div style="display: flex; gap: 8px;">
-                            <select id="signup-school-type" class="form-control" style="width: 110px;" required>
-                                <option value="고등학교">고등학교</option>
-                                <option value="중학교">중학교</option>
-                            </select>
-                            <input type="text" id="signup-school-name" class="form-control" placeholder="예: 서울고등학교" required>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="field-label">학년 *</label>
-                        <select id="signup-grade" class="form-control" required>
-                            <option value="1학년">1학년</option>
-                            <option value="2학년" selected>2학년</option>
-                            <option value="3학년">3학년</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="field-label">한 줄 상태메시지</label>
-                        <input type="text" id="signup-status-msg" class="form-control" placeholder="예: 시험기간 독서실 메이트 구해요 📚">
-                    </div>
-
-                    <div>
-                        <label class="field-label">자기소개 (Bio)</label>
-                        <textarea id="signup-bio" class="form-control" rows="2" placeholder="좋아하는 과목, 운동, 게임이나 성격에 대해 작성해주세요!"></textarea>
-                    </div>
-
-                    <div>
-                        <label class="field-label">관심사 태그 (쉼표 구분)</label>
-                        <input type="text" id="signup-interests" class="form-control" placeholder="K-POP, 스터디, 코노, 게임, 떡볶이">
-                    </div>
-
-                    <button type="submit" class="btn-full" style="margin-top: 10px;">볼래! 회원가입 완료</button>
-                </form>
-
-                <!-- Mode 2: ID / Password Login Form Container -->
-                <div id="login-container" style="display: none;">
-                    <form id="login-credentials-form" class="form-group" style="padding: 0; margin-bottom: 20px;">
-                        <div>
-                            <label class="field-label">아이디</label>
-                            <input type="text" id="login-username" class="form-control" placeholder="아이디를 입력하세요" required>
-                        </div>
-                        <div>
-                            <label class="field-label">비밀번호</label>
-                            <input type="password" id="login-password" class="form-control" placeholder="비밀번호를 입력하세요" required>
-                        </div>
-                        <button type="submit" class="btn-full">🔑 로그인하기</button>
-                    </form>
-
-                    <div style="text-align: center; margin-bottom: 10px;">
-                        <span style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">빠른 계정 선택 로그인</span>
-                    </div>
-
-                    <div id="registered-accounts-list" class="account-select-list">
-                        <!-- Account items dynamically rendered -->
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ===================================================================
-             TAB 1: CARD SWIPE VIEW (짝꿍 카드 스와이프)
-             =================================================================== -->
-        <section id="swipe-view" class="view-section active">
-            <div class="card-deck-container" id="card-deck">
-                <!-- Swipe Cards dynamically rendered here -->
-            </div>
-
-            <!-- Swipe Action Buttons -->
-            <div class="swipe-controls">
-                <button class="btn-swipe btn-pass" id="btn-swipe-pass" title="패스">
-                    <i data-lucide="x" style="width: 28px; height: 28px;"></i>
-                </button>
-                <button class="btn-swipe btn-superlike" id="btn-swipe-super" title="슈퍼 볼래!">
-                    <i data-lucide="star" style="width: 22px; height: 22px;"></i>
-                </button>
-                <button class="btn-swipe btn-like" id="btn-swipe-like" title="좋아요!">
-                    <i data-lucide="heart" style="width: 28px; height: 28px; fill: white;"></i>
-                </button>
-            </div>
-        </section>
-
-        <!-- ===================================================================
-             TAB 2: GRID EXPLORE VIEW (학생 탐색)
-             =================================================================== -->
-        <section id="explore-view" class="view-section">
-            <div class="filter-bar" id="explore-filters">
-                <button class="filter-chip active" data-filter="all">전체보기</button>
-                <button class="filter-chip" data-filter="high">고등학교</button>
-                <button class="filter-chip" data-filter="middle">중학교</button>
-                <button class="filter-chip" data-filter="female">여학생만</button>
-                <button class="filter-chip" data-filter="male">남학생만</button>
-                <button class="filter-chip" data-filter="study">열공/스터디</button>
-            </div>
-            <div class="student-grid" id="student-grid">
-                <!-- Grid Cards dynamically rendered here -->
-            </div>
-        </section>
-
-        <!-- ===================================================================
-             TAB 3: FUN FEATURES (볼래 Fun)
-             =================================================================== -->
-        <section id="fun-view" class="view-section">
-            <div style="padding: 16px;">
-                <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 4px;">볼래 Fun 플레이 🔮⚡</h3>
-                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 16px;">오늘의 짝꿍 운세 뽑기와 3초 밸런스 매칭을 즐겨보세요!</p>
-
-                <!-- Fortune Cookie Card -->
-                <div class="fun-card" style="margin-bottom: 16px;">
-                    <div style="font-size: 2.2rem; margin-bottom: 8px;">🥠</div>
-                    <h4 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">오늘의 짝꿍 포춘 쿠키</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px;">오늘 당신에게 찾아올 운명의 짝꿍 운세를 확인해보세요!</p>
-                    <button class="btn-primary-sm" id="btn-crack-cookie" style="margin: 0 auto; padding: 10px 20px;">포춘 쿠키 바삭 깨기 🥠</button>
-                    <div id="fortune-result-box" style="display: none; margin-top: 12px; padding: 12px; background: rgba(255, 51, 128, 0.15); border: 1px dashed var(--primary-pink); border-radius: 12px; font-size: 0.85rem; font-weight: 700; color: #fff;"></div>
-                </div>
-
-                <!-- Balance Game Card -->
-                <div class="fun-card">
-                    <div style="font-size: 2.2rem; margin-bottom: 8px;">⚡</div>
-                    <h4 style="font-size: 1rem; font-weight: 800; margin-bottom: 4px;">3초 짝꿍 밸런스 게임</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px;">질문에 답하고 나랑 취향이 99% 똑맞는 짝꿍을 찾아보세요!</p>
-                    
-                    <div id="balance-quiz-container">
-                        <div class="quiz-question" id="quiz-q-text">Q. 시험 전날 당신의 선택은?</div>
-                        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
-                            <button class="btn-quiz-choice" data-choice="A">🅰️ 독서실 밤샘 벼락치기 📖</button>
-                            <button class="btn-quiz-choice" data-choice="B">🅱️ 푹 자고 컨디션 조절 🛌</button>
-                        </div>
-                    </div>
-                    <div id="quiz-result-box" style="display: none; margin-top: 12px; padding: 12px; background: rgba(0, 229, 255, 0.15); border: 1px dashed var(--accent-cyan); border-radius: 12px; font-size: 0.85rem; font-weight: 700; color: #fff;"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================
-             TAB 4: CAMPUS LOUNGE BOARD (학생 라운지)
-             =================================================================== -->
-        <section id="lounge-view" class="view-section">
-            <div class="lounge-header-row">
-                <div>
-                    <h3 style="font-size: 1.1rem; font-weight: 800;">볼래 라운지 🏫</h3>
-                    <p style="font-size: 0.75rem; color: var(--text-muted);">스터디, 게임파티, 수다 떠는 공간</p>
-                </div>
-                <button class="btn-primary-sm" id="btn-open-lounge-write">
-                    <i data-lucide="pen-tool" style="width: 14px; height: 14px;"></i> 글쓰기
-                </button>
-            </div>
-            <div class="lounge-list" id="lounge-post-list">
-                <!-- Lounge posts rendered dynamically -->
-            </div>
-        </section>
-
-        <!-- ===================================================================
-             TAB 5: MATCHES & CHAT LIST (1:1 매칭 & 채팅)
-             =================================================================== -->
-        <section id="chat-view" class="view-section">
-            <div class="match-scroll-row">
-                <div class="section-label">새로운 볼래 짝꿍 매칭</div>
-                <div class="match-avatars" id="match-avatars-row">
-                    <!-- Matched students avatars rendered dynamically -->
-                </div>
-            </div>
-
-            <div style="padding: 16px 16px 8px;">
-                <div class="section-label">대화 목록</div>
-            </div>
-            <div class="chat-list" id="chat-conversation-list">
-                <!-- Active chats rendered dynamically -->
-            </div>
-        </section>
-
-        <!-- ===================================================================
-             TAB 6: MY PROFILE VIEW (내 프로필, 동기화, 로그아웃)
-             =================================================================== -->
-        <section id="profile-view" class="view-section">
-            <div class="profile-hero">
-                <div class="avatar-preview-wrapper" style="width: 100px; height: 100px; margin-bottom: 10px;">
-                    <img id="my-profile-img" src="" alt="내 아바타" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-                </div>
-                <label for="edit-avatar-file" class="btn-upload-label" style="font-size: 0.75rem; padding: 6px 12px; margin-bottom: 8px;">
-                    <i data-lucide="image" style="width: 14px; height: 14px;"></i> 프로필 이미지 변경
-                </label>
-                <input type="file" id="edit-avatar-file" accept="image/*" style="display: none;">
-
-                <h2 class="profile-name" id="my-profile-name">이름 <span style="font-size: 0.9rem; color: var(--primary-pink);">(나이)</span></h2>
-                <div class="profile-school-tag" id="my-profile-school">학교 2학년</div>
-
-                <div class="verify-banner" id="verify-banner-box">
-                    <div class="verify-text">
-                        <h5 id="verify-status-title">학생증 인증 관리 🛡️</h5>
-                        <p id="verify-status-desc">학생증을 인증하면 볼래 신뢰 배지가 발급됩니다.</p>
-                    </div>
-                    <button class="btn-primary-sm" id="btn-trigger-verify">인증 관리</button>
-                </div>
-            </div>
-
-            <!-- Profile Edit Form -->
-            <form id="profile-form" class="form-group">
-                <div>
-                    <label class="field-label">이름 / 닉네임</label>
-                    <input type="text" id="input-name" class="form-control" required>
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <div>
-                        <label class="field-label">성별</label>
-                        <select id="input-gender" class="form-control">
-                            <option value="female">여학생 👧</option>
-                            <option value="male">남학생 👦</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="field-label">나이</label>
-                        <select id="input-age" class="form-control">
-                            <option value="14">14세</option>
-                            <option value="15">15세</option>
-                            <option value="16">16세</option>
-                            <option value="17">17세</option>
-                            <option value="18">18세</option>
-                            <option value="19">19세</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="field-label">학교 구분 & 학교명</label>
-                    <div style="display: flex; gap: 8px;">
-                        <select id="input-school-type" class="form-control" style="width: 110px;">
-                            <option value="고등학교">고등학교</option>
-                            <option value="중학교">중학교</option>
-                        </select>
-                        <input type="text" id="input-school-name" class="form-control" required>
-                    </div>
-                </div>
-                <div>
-                    <label class="field-label">학년</label>
-                    <select id="input-grade" class="form-control">
-                        <option value="1학년">1학년</option>
-                        <option value="2학년">2학년</option>
-                        <option value="3학년">3학년</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="field-label">한 줄 상태메시지</label>
-                    <input type="text" id="input-status-msg" class="form-control">
-                </div>
-                <div>
-                    <label class="field-label">자기소개 (Bio)</label>
-                    <textarea id="input-bio" class="form-control" rows="2"></textarea>
-                </div>
-                <div>
-                    <label class="field-label">관심사 태그</label>
-                    <input type="text" id="input-interests" class="form-control">
-                </div>
-
-                <button type="submit" class="btn-full" style="margin-top: 6px;">프로필 수정 저장 (DB)</button>
-
-                <!-- Multi-Device Export & Import Buttons -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
-                    <button type="button" id="btn-export-code" class="btn-full" style="background: rgba(0, 229, 255, 0.15); border: 1px solid var(--accent-cyan); font-size: 0.82rem;">📱 계정 동기화 코드 생성</button>
-                    <button type="button" id="btn-import-code" class="btn-full" style="background: rgba(124, 77, 255, 0.15); border: 1px solid var(--accent-purple); font-size: 0.82rem;">📥 동기화 코드 불러오기</button>
-                </div>
-
-                <button type="button" id="btn-logout-profile" class="btn-full" style="background: rgba(255, 51, 128, 0.2); border: 1px solid var(--primary-pink); box-shadow: none; margin-top: 8px;">🚪 로그아웃 (계정 전환)</button>
-            </form>
-        </section>
-
-        <!-- ===================================================================
-             OVERLAY: 1:1 REAL-TIME CHAT SCREEN
-             =================================================================== -->
-        <div id="chat-room-screen">
-            <div class="chat-topbar">
-                <button class="btn-icon" id="btn-close-chat">
-                    <i data-lucide="arrow-left"></i>
-                </button>
-                <img id="chat-target-avatar" src="" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;">
-                <div>
-                    <h4 id="chat-target-name" style="font-size: 0.95rem; font-weight: 800;">상대 이름</h4>
-                    <span id="chat-target-school" style="font-size: 0.72rem; color: var(--accent-cyan);">학교 2학년</span>
-                </div>
-            </div>
-
-            <div class="chat-messages-container" id="chat-messages-body">
-                <!-- Chat message bubbles dynamically appended -->
-            </div>
-
-            <form id="chat-form" class="chat-input-bar">
-                <input type="text" id="chat-input-text" class="chat-input" placeholder="친절한 대화를 나눠보세요..." autocomplete="off" required>
-                <button type="submit" class="btn-send">
-                    <i data-lucide="send" style="width: 18px; height: 18px;"></i>
-                </button>
-            </form>
-        </div>
-
-        <!-- ===================================================================
-             MODALS
-             =================================================================== -->
-        <!-- MULTI DEVICE CONNECT MODAL -->
-        <div class="modal-overlay" id="device-modal">
-            <div class="modal-card">
-                <i data-lucide="smartphone" style="width: 48px; height: 48px; color: var(--accent-cyan); margin-bottom: 10px;"></i>
-                <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 6px;">스마트폰 & 다른 기기 연결 📱</h3>
-                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px;">
-                    동일한 Wi-Fi(와이파이)에 연결된 휴대폰이나 태블릿에서 아래 주소로 접속 후 생성하신 아이디/비밀번호로 로그인하세요!
-                </p>
-
-                <div style="background: rgba(255, 255, 255, 0.08); border: 1px dashed var(--accent-cyan); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
-                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">와이파이 무선 접속 주소</div>
-                    <div id="modal-lan-url" style="font-size: 1.05rem; font-weight: 800; color: var(--accent-cyan); word-break: break-all;">http://192.168.219.49:8080</div>
-                </div>
-
-                <div id="modal-qr-container" style="background: white; padding: 12px; border-radius: 12px; display: inline-block; margin-bottom: 16px;">
-                    <img id="modal-qr-img" src="" style="width: 160px; height: 160px; display: block;">
-                </div>
-
-                <button class="btn-full" id="btn-close-device-modal">확인 완료</button>
-            </div>
-        </div>
-
-        <!-- EXPORT / IMPORT CODE MODAL -->
-        <div class="modal-overlay" id="sync-code-modal">
-            <div class="modal-card" style="text-align: left;">
-                <h3 id="sync-modal-title" style="font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">📱 기기 간 계정 동기화</h3>
-                <p id="sync-modal-desc" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
-                    아래 동기화 코드를 복사하여 다른 스마트폰이나 브라우저에 붙여넣으세요.
-                </p>
-                <textarea id="sync-code-text" class="form-control" rows="5" style="font-size: 0.75rem; word-break: break-all; margin-bottom: 14px;"></textarea>
-                
-                <button class="btn-full" id="btn-sync-action">코드 복사하기</button>
-                <button class="btn-full" id="btn-close-sync-modal" style="background: rgba(255,255,255,0.1); box-shadow: none; margin-top: 8px;">취소</button>
-            </div>
-        </div>
-
-        <div class="modal-overlay" id="match-modal">
-            <div class="modal-card">
-                <div class="match-celebration-title">너 볼래? 매칭! 💖</div>
-                <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 20px;">
-                    서로에게 관심이 통했습니다! 짝꿍이 된 축하 메시지를 전해보세요.
-                </p>
-                <img id="modal-match-avatar" src="" style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-pink); margin-bottom: 12px;">
-                <h3 id="modal-match-name" style="font-size: 1.2rem; font-weight: 800; margin-bottom: 20px;">이름</h3>
-
-                <button class="btn-full" id="btn-start-chat-now" style="margin-bottom: 10px;">1:1 대화 시작하기</button>
-                <button class="btn-full" id="btn-close-match-modal" style="background: rgba(255,255,255,0.1); box-shadow: none;">계속 탐색하기</button>
-            </div>
-        </div>
-
-        <div class="modal-overlay" id="verify-modal">
-            <div class="modal-card">
-                <i data-lucide="shield-check" style="width: 48px; height: 48px; color: var(--accent-green); margin-bottom: 10px;"></i>
-                <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 8px;">학생증 클린 인증 🛡️</h3>
-                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 20px;">
-                    모바일 학생증을 통한 볼래 안전 인증 시스템입니다.
-                </p>
-                <div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 12px; margin-bottom: 20px; text-align: left;">
-                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px;">인증 대상 학교</div>
-                    <div id="modal-verify-school" style="font-size: 0.95rem; font-weight: 700; color: var(--accent-cyan);">학교명</div>
-                </div>
-                <button class="btn-full" id="btn-do-verify" style="background: linear-gradient(135deg, #00e676, #00e2ff); color: #0c0d14;">학생증 인증 완료하기</button>
-                <button class="btn-full" id="btn-close-verify" style="margin-top: 10px; background: rgba(255,255,255,0.1); box-shadow: none;">닫기</button>
-            </div>
-        </div>
-
-        <div class="modal-overlay" id="detail-modal">
-            <div class="modal-card" style="text-align: left; max-height: 85vh; overflow-y: auto;">
-                <img id="detail-img" src="" style="width: 100%; height: 220px; object-fit: cover; border-radius: 16px; margin-bottom: 16px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                    <h2 id="detail-name" style="font-size: 1.4rem; font-weight: 800;">이름</h2>
-                </div>
-                <div id="detail-school" style="color: var(--accent-cyan); font-weight: 600; font-size: 0.9rem; margin-bottom: 12px;">학교 2학년</div>
-                <div id="detail-bio" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">자기소개 내용</div>
-                
-                <h4 style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">관심사 태그</h4>
-                <div id="detail-tags" class="card-tags" style="margin-bottom: 20px;"></div>
-
-                <button class="btn-full" id="btn-detail-like">볼래! 하트 보내기 ❤️</button>
-                <button class="btn-full" id="btn-close-detail" style="margin-top: 10px; background: rgba(255,255,255,0.1); box-shadow: none;">닫기</button>
-            </div>
-        </div>
-
-        <div class="modal-overlay" id="lounge-write-modal">
-            <div class="modal-card" style="text-align: left;">
-                <h3 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 14px;">라운지 글쓰기 📝</h3>
-                <div style="display: flex; flex-direction: column; gap: 12px;">
-                    <div>
-                        <label class="field-label">카테고리</label>
-                        <select id="input-lounge-category" class="form-control">
-                            <option value="📚 스터디">📚 스터디/독서실 메이트</option>
-                            <option value="🎮 게임파티">🎮 게임파티 (발로란트/롤/배그)</option>
-                            <option value="🎤 동아리/소모임">🎤 동아리/소모임/코노</option>
-                            <option value="🏀 운동/스포츠">🏀 운동/스포츠/농구</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="field-label">제목</label>
-                        <input type="text" id="input-lounge-title" class="form-control" placeholder="제목을 입력하세요">
-                    </div>
-                    <div>
-                        <label class="field-label">내용</label>
-                        <textarea id="input-lounge-content" class="form-control" rows="4" placeholder="구체적인 모집 내용을 작성해주세요!"></textarea>
-                    </div>
-                    <button class="btn-full" id="btn-submit-lounge-post" style="margin-top: 6px;">게시글 등록하기</button>
-                    <button class="btn-full" id="btn-close-lounge-modal" style="background: rgba(255,255,255,0.1); box-shadow: none;">취소</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Navigation Tabs -->
-        <nav class="bottom-nav">
-            <div class="nav-item active" data-target="swipe-view">
-                <i data-lucide="flame"></i>
-                <span>짝꿍 스와이프</span>
-            </div>
-            <div class="nav-item" data-target="explore-view">
-                <i data-lucide="compass"></i>
-                <span>학생 탐색</span>
-            </div>
-            <div class="nav-item" data-target="fun-view">
-                <i data-lucide="sparkles"></i>
-                <span>볼래 Fun</span>
-            </div>
-            <div class="nav-item" data-target="lounge-view">
-                <i data-lucide="message-square"></i>
-                <span>라운지</span>
-            </div>
-            <div class="nav-item" data-target="chat-view">
-                <i data-lucide="messages-square"></i>
-                <span>채팅 목록</span>
-            </div>
-            <div class="nav-item" data-target="profile-view">
-                <i data-lucide="user"></i>
-                <span>내 프로필</span>
-            </div>
-        </nav>
-
+<main>
+<section id="v-home" class="hero" hidden>
+  <div class="hero-text">
+    <h1>올해의 마지막 장을 뜯기 전에</h1>
+    <p>2026년 열두 달을 돌아보고, 2027년에 하고 싶은 일을 적어 보세요. 가입 없이 바로 쓸 수 있고, 보여주고 싶은 것만 골라 공유할 수 있어요.</p>
+    <div class="row">
+      <a class="btn paper" href="#2026">2026 돌아보기</a>
+      <a class="btn line" href="#2027">2027 목표 쓰기</a>
     </div>
+  </div>
+  <div class="cal">
+    <div class="cal-top"><i></i><i></i></div>
+    <div class="leaves">
+      <div class="leaf new"><span>2027년 1월</span><b>1</b><span>금요일, 새해 첫날</span></div>
+      <button id="tear" class="leaf old" aria-label="12월 31일 장을 뜯어 1월 1일 보기"><span>2026년 12월</span><b>31</b><span>목요일</span><em>눌러서 뜯기</em></button>
+    </div>
+  </div>
+</section>
 
-    <!-- Scripts -->
-    <script src="js/db.js"></script>
-    <script src="js/app.js"></script>
+<section id="v-2026" class="view" hidden>
+  <div class="band blue">
+    <h1>2026년, 어떤 날씨였나요?</h1>
+    <p>달마다 마음의 날씨를 고르고 기억나는 일을 한 줄로 남겨 보세요. 쓰는 대로 저장돼요.</p>
+    <div id="months" class="months" role="group" aria-label="열두 달"></div>
+    <div class="month-edit">
+      <div class="month-head">
+        <button id="m-prev" class="btn small" aria-label="이전 달">이전</button>
+        <h2 id="m-title"></h2>
+        <button id="m-next" class="btn small" aria-label="다음 달">다음</button>
+      </div>
+      <div id="weather" class="weather" role="group" aria-label="이달의 날씨"></div>
+      <label for="m-text">이달에 있었던 일</label>
+      <input id="m-text" maxlength="60" autocomplete="off">
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="big">천천히 떠올려 보기</h2>
+    <p>쓰고 싶은 것만 써도 괜찮아요.</p>
+    <div id="questions" class="questions"></div>
+  </div>
+  <div class="band blue wordband">
+    <label class="big" for="word">2026년을 한 단어로 하면</label>
+    <input id="word" class="word" data-f="word" maxlength="12" placeholder="예: 버팀" autocomplete="off">
+    <a class="btn paper" href="#2027">2027 목표 쓰러 가기</a>
+  </div>
+</section>
+
+<section id="v-2027" class="view" hidden>
+  <div class="band red wordband">
+    <h1>2027년은 어떤 해로 만들까요?</h1>
+    <p id="carry"></p>
+    <label for="next_word">2027년의 한 단어</label>
+    <input id="next_word" class="word" data-f="next_word" maxlength="12" placeholder="예: 시작" autocomplete="off">
+  </div>
+  <div class="band goals-grid">
+    <form id="goal-form">
+      <h2 class="big" id="gf-title">목표 적기</h2>
+      <label for="g-title">하고 싶은 일</label>
+      <input id="g-title" maxlength="60" required autocomplete="off" placeholder="예: 한 달에 책 한 권 읽기">
+      <label for="g-step">1월에 할 첫걸음 (선택)</label>
+      <input id="g-step" maxlength="80" autocomplete="off" placeholder="예: 이번 주말에 도서관 가기">
+      <fieldset><legend>분류</legend><div id="g-cats" class="chips"></div></fieldset>
+      <div class="row">
+        <button class="btn solid" id="g-submit">목표 추가</button>
+        <button class="btn" type="button" id="g-cancel" hidden>수정 취소</button>
+      </div>
+    </form>
+    <div>
+      <div class="list-head"><h2 class="big">나의 2027 목표</h2><span id="g-count"></span></div>
+      <div class="bar" aria-hidden="true"><i id="g-bar"></i></div>
+      <ul id="goals"></ul>
+      <p id="g-empty" class="empty">아직 적은 목표가 없어요. 작은 것 하나부터 적어 보세요.</p>
+    </div>
+  </div>
+  <div class="band red">
+    <label class="big" for="letter">2027년 12월의 나에게</label>
+    <p>한 해를 보낸 나에게 미리 쓰는 편지예요. 이 편지는 공유되지 않아요.</p>
+    <textarea id="letter" data-f="letter" maxlength="1000" rows="6"></textarea>
+    <a class="btn paper" href="#share">공유할 것 고르기</a>
+  </div>
+</section>
+
+<section id="v-share" class="view" hidden>
+  <div class="band share-grid">
+    <div>
+      <h1>보여주고 싶은 것만 공유하기</h1>
+      <label for="nickname">별명</label>
+      <input id="nickname" data-f="nickname" maxlength="20" autocomplete="off" placeholder="카드에 들어갈 이름">
+      <fieldset><legend>공유할 내용</legend><div id="items" class="checks"></div></fieldset>
+      <p class="note">링크를 받은 사람은 누구나 볼 수 있어요. 실명, 학교, 연락처는 적지 않는 게 안전해요.</p>
+      <label class="switch"><input type="checkbox" id="shared"> <span>공유 링크 켜기</span></label>
+      <div id="link-box" hidden>
+        <input id="link" readonly aria-label="공유 링크">
+        <div class="row">
+          <button class="btn solid" id="copy">링크 복사</button>
+          <button class="btn" id="native">다른 앱으로 보내기</button>
+        </div>
+      </div>
+    </div>
+    <div class="card-side">
+      <canvas id="card" width="1080" height="1350" role="img" aria-label="공유 카드 미리보기"></canvas>
+      <button class="btn solid" id="save-img">이미지로 저장</button>
+    </div>
+  </div>
+  <div class="band pale">
+    <h2 class="big">다른 기기에서 이어 쓰기</h2>
+    <p>지금 기록은 이 브라우저에 연결돼 있어요. 내 전용 링크를 보관해 두면 브라우저 기록을 지우거나 기기를 바꿔도 다시 열 수 있어요. 이 링크를 가진 사람은 내용을 모두 보고 고칠 수 있으니 혼자만 간직하세요.</p>
+    <div class="row">
+      <button class="btn" id="copy-key">내 전용 링크 복사</button>
+      <button class="btn danger" id="wipe">내 기록 모두 삭제</button>
+    </div>
+  </div>
+</section>
+
+<section id="v-read" class="view" hidden></section>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button" hidden>되돌리기</button></div>
+<noscript><p class="empty">이 사이트를 쓰려면 자바스크립트를 켜 주세요.</p></noscript>
+<script src="js/api.js"></script>
+<script src="js/card.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
